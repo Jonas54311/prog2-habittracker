@@ -1,0 +1,88 @@
+import json
+
+class Habit:
+    def __init__(self, name: str) -> None:
+        self.name = name
+        self.finished = False
+
+class Daily_habit(Habit):
+    def __init__(self, name: str) -> None:
+        super().__init__(name)
+        self.__streak = 0
+
+    def get_streak(self):
+        return self.__streak
+
+    def update_streak(self, day):
+        if self.finished:
+            self.finished = False
+            self.__streak += 1
+        else:
+            self.__streak = 0
+
+class Weekly_habit(Habit):
+    def __init__(self, name: str) -> None:
+        super().__init__(name)
+        self.__streak = 0
+
+    def get_streak(self):
+        return self.__streak
+
+    def update_streak(self, day):
+        if day % 7 == 0:
+            if self.finished:
+                self.finished = False
+                self.__streak += 1
+            else:
+                self.__streak = 0
+
+class Habit_manager:
+    def __init__(self) -> None:
+        self.__habits = {
+            "one_time": [],
+            "daily": [],
+            "weekly": []
+        }
+        self.__day = 0
+        self.user_name = ""
+        self.habit_types = {
+            "one_time": Habit,
+            "daily": Daily_habit,
+            "weekly": Weekly_habit
+        }
+        self.filename = "habit_info.json"
+
+    def get_habit(self, type, id):
+        return self.__habits[type][id]
+
+    def delete_habit(self, type, id):
+        del self.__habits[type][id]
+
+    def new_habit(self, type, name):
+        self.__habits[type].append(self.habit_types[type](name))
+
+    def get_day(self):
+        return self.__day
+
+    def new_day(self):
+        self.__day += 1
+        for habit in self.__habits["daily"] + self.__habits["weekly"]:
+            habit.update_streak(self.__day)
+        for habit in self.__habits["one_time"]:
+            if habit.finished:
+                del habit
+
+    def save(self):
+        with open(self.filename, "w", encoding="utf-8") as file:
+            json.dump({"habits": self.__habits, "day": self.__day, "name": self.user_name}, file, indent=4, ensure_ascii=False)
+
+    def load(self):
+        try:
+            with open(self.filename, "r", encoding="utf-8") as file:
+                file_content = json.load(file)
+            self.__day = file_content["day"]
+            self.__habits = file_content["habits"]
+            self.user_name = file_content["name"]
+            return True
+        except FileNotFoundError:
+            return False
