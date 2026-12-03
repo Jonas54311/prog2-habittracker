@@ -3,19 +3,19 @@ import json
 class Habit:
     def __init__(self, name: str) -> None:
         self.name = name
-        self.finished = False
+        self.completed = False
 
 class Daily_habit(Habit):
     def __init__(self, name: str) -> None:
         super().__init__(name)
         self.__streak = 0
 
-    def get_streak(self):
+    def get_streak(self) -> int:
         return self.__streak
 
     def update_streak(self, day):
-        if self.finished:
-            self.finished = False
+        if self.completed:
+            self.completed = False
             self.__streak += 1
         else:
             self.__streak = 0
@@ -25,13 +25,13 @@ class Weekly_habit(Habit):
         super().__init__(name)
         self.__streak = 0
 
-    def get_streak(self):
+    def get_streak(self) -> int:
         return self.__streak
 
     def update_streak(self, day):
         if day % 7 == 0:
-            if self.finished:
-                self.finished = False
+            if self.completed:
+                self.completed = False
                 self.__streak += 1
             else:
                 self.__streak = 0
@@ -52,8 +52,8 @@ class Habit_manager:
         }
         self.filename = "habit_info.json"
 
-    def get_habit(self, type, id):
-        return self.__habits[type][id]
+    def get_habits(self) -> dict:
+        return self.__habits
 
     def delete_habit(self, type, id):
         del self.__habits[type][id]
@@ -61,7 +61,10 @@ class Habit_manager:
     def new_habit(self, type, name):
         self.__habits[type].append(self.habit_types[type](name))
 
-    def get_day(self):
+    def complete_habit(self, type, id):
+        self.__habits[type][id].completed = True
+
+    def get_day(self) -> int:
         return self.__day
 
     def new_day(self):
@@ -69,14 +72,14 @@ class Habit_manager:
         for habit in self.__habits["daily"] + self.__habits["weekly"]:
             habit.update_streak(self.__day)
         for habit in self.__habits["one_time"]:
-            if habit.finished:
+            if habit.completed:
                 del habit
 
     def save(self):
         with open(self.filename, "w", encoding="utf-8") as file:
             json.dump({"habits": self.__habits, "day": self.__day, "name": self.user_name}, file, indent=4, ensure_ascii=False)
 
-    def load(self):
+    def load(self) -> bool:
         try:
             with open(self.filename, "r", encoding="utf-8") as file:
                 file_content = json.load(file)
