@@ -26,8 +26,9 @@ while True:
     print(f"{habman.user_name}, day {habman.get_day()}\n", 
           message,
          "\n1. Habits\n" \
-           "2. Save\n" \
-           "3. Quit\n")
+           "2. New day\n" \
+           "3. Save\n" \
+           "4. Quit\n")
     message = ""
     choice = input("")
 
@@ -39,8 +40,9 @@ while True:
                  "\n1. One time habits\n" \
                    "2. Daily habits\n" \
                    "3. Weekly habits\n" \
-                   "4. Save\n" \
-                   "5. Go back\n")
+                   "4. New day\n" \
+                   "5. Save\n" \
+                   "6. Go back\n")
             message = ""
             choice = input("")
 
@@ -60,9 +62,10 @@ while True:
                     if len(habman.get_habits()[habit_type]) > 0:
                         for habit in habman.get_habits()[habit_type]:
                             print(habit.name)
-                            
-                            print(f"-Streak: {habit.get_streak()}")
-
+                            try:
+                                print(f"-Streak: {habit.get_streak()}")
+                            except AttributeError:
+                                pass
                             if habit.completed:
                                 print("-Completed\n")
                             else:
@@ -72,8 +75,9 @@ while True:
                     print("1. Complete habit\n" \
                           "2. New habit\n" \
                           "3. Delete habit\n" \
-                          "4. Save\n" \
-                          "5. Go back\n")
+                          "4. New day\n" \
+                          "5. Save\n" \
+                          "6. Go back\n")
                     choice = input("")
 
                     if choice == "1":
@@ -84,15 +88,17 @@ while True:
                             message = ""
                             for nr, habit in enumerate(habman.get_habits()[habit_type]):
                                 print(f"{nr + 1}. {habit.name}")
-
-                                print(f"-Streak: {habit.get_streak()}")
-
+                                try:
+                                    print(f"-Streak: {habit.get_streak()}")
+                                except AttributeError:
+                                    pass
                                 if habit.completed:
                                     print("-Completed\n")
                                 else:
                                     print("-Not completed\n")
-                            print(f"{nr + 2}. Save\n" \
-                                  f"{nr + 3}. Go back")
+                            print(f"{nr + 2}. New day\n" \
+                                  f"{nr + 3}. Save\n" \
+                                  f"{nr + 4}. Go back")
                             try:
                                 choice = int(input(""))
                             except ValueError:
@@ -101,9 +107,13 @@ while True:
                                 habman.get_habits()[habit_type][choice - 1].completed = True
                             except IndexError:
                                 if choice == nr + 2:
+                                    habman.new_day()
+
+                                elif choice == nr + 3:
                                     habman.save()
                                     message = "Saved"
-                                elif choice == nr + 3:
+
+                                elif choice == nr + 4:
                                     break
                         else:
                             message = "You have no habits of this type to complete"
@@ -122,15 +132,17 @@ while True:
                             message = ""
                             for nr, habit in enumerate(habman.get_habits()[habit_type]):
                                 print(f"{nr + 1}. {habit.name}")
-                    
-                                print(f"-Streak: {habit.get_streak()}")
-                        
+                                try:
+                                    print(f"-Streak: {habit.get_streak()}")
+                                except AttributeError:
+                                    pass
                                 if habit.completed:
                                     print("-Completed\n")
                                 else:
                                     print("-Not completed\n")
-                            print(f"{nr + 2}. Save\n" \
-                                  f"{nr + 3}. Go back")
+                            print(f"{nr + 2}. New day\n" \
+                                  f"{nr + 3}. Save\n" \
+                                  f"{nr + 4}. Go back")
                             try:
                                 choice = int(input(""))
                             except ValueError:
@@ -139,24 +151,43 @@ while True:
                                 habman.delete_habit(habit_type, choice - 1)
                             except IndexError:
                                 if choice == nr + 2:
+                                    habman.new_day()
+
+                                elif choice == nr + 3:
                                     habman.save()
                                     message = "Saved"
-                                elif choice == nr + 3:
+
+                                elif choice == nr + 4:
                                     break
 
+                    elif choice == "4":
+                        habman.new_day()
+
+                    elif choice == "5":
+                        habman.save()
+                        message = "Saved"
+
+                    elif choice == "6":
+                        break
 
             elif choice == "4":
+                habman.new_day()
+
+            elif choice == "5":
                 habman.save()
                 message = "Saved"
 
-            elif choice == "5":
+            elif choice == "6":
                 break
 
     elif choice == "2":
+        habman.new_day()
+
+    elif choice == "3":
         habman.save()
         message = "Saved"
 
-    elif choice == "3":
+    elif choice == "4":
         print("Are you sure you want to quit?\n" \
               "unsaved progress will be lost")
         choice = input("(Y/N) ")

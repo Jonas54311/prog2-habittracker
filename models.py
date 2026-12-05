@@ -1,14 +1,14 @@
 import json
 
 class Habit:
-    def __init__(self, name: str) -> None:
+    def __init__(self, name: str, completed=False) -> None:
         self.name = name
-        self.completed = False
+        self.completed = completed
 
 class Daily_habit(Habit):
-    def __init__(self, name: str) -> None:
-        super().__init__(name)
-        self.__streak = 0
+    def __init__(self, name: str, completed=False, streak=0) -> None:
+        super().__init__(name, completed)
+        self.__streak = streak
 
     def get_streak(self) -> int:
         return self.__streak
@@ -21,9 +21,9 @@ class Daily_habit(Habit):
             self.__streak = 0
 
 class Weekly_habit(Habit):
-    def __init__(self, name: str) -> None:
-        super().__init__(name)
-        self.__streak = 0
+    def __init__(self, name: str, completed=False, streak=0) -> None:
+        super().__init__(name, completed)
+        self.__streak = streak
 
     def get_streak(self) -> int:
         return self.__streak
@@ -45,7 +45,7 @@ class Habit_manager:
         }
         self.__day = 0
         self.user_name = ""
-        self.habit_types = {
+        self.__habit_types = {
             "one_time": Habit,
             "daily": Daily_habit,
             "weekly": Weekly_habit
@@ -59,7 +59,7 @@ class Habit_manager:
         del self.__habits[type][id]
 
     def new_habit(self, type, name):
-        self.__habits[type].append(self.habit_types[type](name))
+        self.__habits[type].append(self.__habit_types[type](name))
 
     def complete_habit(self, type, id):
         self.__habits[type][id].completed = True
@@ -76,16 +76,36 @@ class Habit_manager:
                 del habit
 
     def save(self):
+        habits_data = {"one_time": [], "daily": [], "weekly": []}
+        for hab_type in self.__habits.keys():
+            for habit in self.__habits[hab_type]:
+                try:
+                    habits_data[hab_type].append({
+                        "name": habit.name,
+                        "completed": habit.completed,
+                        "streak": habit.get_streak()
+                    })
+                except AttributeError:
+                    habits_data[hab_type].append({
+                        "name": habit.name,
+                        "completed": habit.completed
+                        })
+
         with open(self.filename, "w", encoding="utf-8") as file:
-            json.dump({"habits": self.__habits, "day": self.__day, "name": self.user_name}, file, indent=4, ensure_ascii=False)
+            json.dump({"habits": habits_data, "day": self.__day, "name": self.user_name}, file, indent=4, ensure_ascii=False)
 
     def load(self) -> bool:
         try:
             with open(self.filename, "r", encoding="utf-8") as file:
                 file_content = json.load(file)
             self.__day = file_content["day"]
-            self.__habits = file_content["habits"]
             self.user_name = file_content["name"]
+            for hab_type in file_content["habits"].keys():
+                for habit in file_content["habits"][hab_type]:
+                    try:
+                        self.__habits[hab_type].append(self.__habit_types[hab_type](habit["name"], habit["completed"], habit["streak"]))
+                    except KeyError:
+                        self.__habits[hab_type].append(self.__habit_types[hab_type](habit["name"], habit["completed"]))
             return True
         except FileNotFoundError:
             return False
